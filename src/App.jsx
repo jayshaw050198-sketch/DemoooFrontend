@@ -7,7 +7,7 @@ function App() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleLogin =async (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
 
     if (!username) {
@@ -15,18 +15,29 @@ function App() {
       return;
     }
 
-     const Res = await axios.post("https://frontend-iota-khaki-23.vercel.app/login", {
-      Username: username,
-    });
+    setLoading(true);
+    setMessage("");
 
-    const Message = Res.data.Message;
-    if (Message === "Done") {
-      return alert("You Crake The Username And Password");
+    try {
+      const Res = await axios.post(
+        "https://vercel.app",
+        {
+          Username: username,
+        },
+        {
+          withCredentials: true,
+        }
+      );
+
+      if (Res.data.Message === "Done") {
+        setMessage("✔ ACCESS GRANTED");
+        alert("You Cracked The Username And Password");
+      }
+    } catch (err) {
+      setMessage("⚠ ACCESS DENIED");
+    } finally {
+      setLoading(false);
     }
-  };
-
-  const login = async () => {
-   
   };
 
   return (
@@ -101,7 +112,7 @@ function App() {
               <span>256-BIT</span>
             </div>
 
-            <button type="submit">
+            <button type="submit" disabled={loading}>
               <span>{loading ? "VERIFYING..." : "INITIALIZE LOGIN"}</span>
               <span className="button-arrow">{loading ? "◌" : "→"}</span>
             </button>
